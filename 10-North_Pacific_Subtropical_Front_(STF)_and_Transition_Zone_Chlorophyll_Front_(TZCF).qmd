@@ -34,18 +34,27 @@ prepare_front_series <- function(indicator = c("SST", "CHL"), report_year = RptY
                                  fronts_dir = "Fronts") {
   indicator <- match.arg(indicator)
   annual <- rast(file.path(fronts_dir, paste0("SAFE_", indicator, "_Q1ave_", report_year, ".nc")))
-  # These NetCDF files store numeric time as years since 1901-01-15.
-  years <- 1901L + as.integer(time(annual))
+  # Year of each layer. Files written by PyFerret (SAFE_clim_data_download.jnl)
+  # store numeric time as years since 1901-01-15; files written by
+  # Fronts/get_fronts_data.R carry ordinary dates.
+  t_annual <- time(annual)
+  years <- if (inherits(t_annual, c("Date", "POSIXt"))) as.integer(format(t_annual, "%Y")) else
+    1901L + as.integer(t_annual)
   climo_file <- if (indicator == "SST") {
     "SAFE_SST_Q1_clim_1985_2009.nc"
   } else {
     "SAFE_CHL_Q1_clim_1998_2009_050deg.nc"
   }
   climatology <- rast(file.path(fronts_dir, climo_file))
-  if (indicator == "CHL") {
-    # Align the 0-360 climatology longitudes with the negative annual longitudes.
-    ext(climatology) <- as.vector(ext(climatology)) - c(360, 360, 0, 0)
+  # Put every grid in negative longitudes (-180 to -120), which the maps and the
+  # contour domain below use. PyFerret wrote the annual files that way and the CHL
+  # climatology in 0-360; get_fronts_data.R writes all of them in 0-360.
+  west_negative <- function(r) {
+    if (xmin(r) >= 0) ext(r) <- as.vector(ext(r)) - c(360, 360, 0, 0)
+    r
   }
+  annual <- west_negative(annual)
+  climatology <- west_negative(climatology)
   threshold <- if (indicator == "SST") 18 else 0.2
   # Restrict CHL contouring, not the background, to exclude tropical patches.
   contour_domain <- if (indicator == "CHL") ext(-180, -120, 25, 45) else ext(annual)
@@ -408,6 +417,7 @@ chl_files <- save_front_maps(chl_fronts)
 #| warning: false
 #| include: false
 # TZCFront data is downloaded from the OceanWatch website https://oceanwatch.pifsc.noaa.gov/indicators-longline.html
+# by Fronts/get_fronts_data.R (run_all.R runs it), which saves it under the name read here.
 TZCF <- read.csv(paste0('Fronts/longline-front-', RptYr+1, '-add-clim.csv'))
 
 # isolate Jan - Mar and average each year
@@ -481,7 +491,7 @@ ptrend <- ggplot() +
   guides(color=guide_legend(title=NULL)) +
   plotTheme
 
-#ggsave(filename = paste0(Dir, '/SAFE_FrontTrend_', RptYr, '.pdf'), plot = ptrend, width=7, height=5, dpi=300, units='in')
+if (EXPORT) ggsave(filename = paste0(Dir, '/SAFE_FrontTrend_', RptYr, '.pdf'), plot = ptrend, width=7, height=5, dpi=300, units='in')
 
 ```
 

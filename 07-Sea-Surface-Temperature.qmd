@@ -122,11 +122,11 @@ if (monthly_min_RptYr < monthly_min_PrevYrs) {
 # Thanks to Johanna Wren for the code! https://github.com/pwoodworth-jefcoats/climate-indicators/issues/29
 ann_SST <- rename(ann_SST, `Degrees C` = SST_degC)
 ann_SST$`Degrees C` <- format(round(ann_SST$`Degrees C`, digits=2), nsmall = 2)
-#write_csv(ann_SST, file = paste(here(), '/PelagicClimate_', RptYr, '/SST_', RptYr, '.csv', sep = ""))
+if (EXPORT) write_csv(ann_SST, file = paste(here(), '/PelagicClimate_', RptYr, '/SST_', RptYr, '.csv', sep = ""))
 
 ann_anom <- rename(ann_anom, `Degrees C` = Anom)
 ann_anom$`Degrees C` <- format(round(ann_anom$`Degrees C`, digits=2), nsmall = 2)
-#write_csv(ann_anom, file = paste(here(), '/PelagicClimate_', RptYr, '/SSTanomaly_', RptYr, '.csv', sep = ""))
+if (EXPORT) write_csv(ann_anom, file = paste(here(), '/PelagicClimate_', RptYr, '/SSTanomaly_', RptYr, '.csv', sep = ""))
 ```
 
 ```{r}
@@ -144,7 +144,7 @@ SST_dashboard <- SST_full %>%
          Value=SST_degC) %>% 
   dplyr::select(Date_Time, Year, Month, Value, Anom, ID, Value_lm, Anom_lm, Units)
 
-#write.csv(SST_dashboard, file = here("Indicator_Dashboard", "Data", paste0('SST_Dashboard_Data_', RptYr, '.csv')), row.names =F)
+if (EXPORT) write.csv(SST_dashboard, file = here("Indicator_Dashboard", "Data", paste0('SST_Dashboard_Data_', RptYr, '.csv')), row.names =F)
 ```
 
 ```{r}
@@ -199,8 +199,8 @@ p <- ggplot() +
   guides(color = guide_legend(ncol = 2)) +
   plotTheme
 
-#ggsave(paste0(Dir, '/SST_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
-#ggsave(paste0(Dir, '/SST_ts_', RptYr, '_ggolot.png'), plot=p, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/SST_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/SST_ts_', RptYr, '_ggolot.png'), plot=p, width=6, height=5, units='in')
 
 
 ### Anomaly plot
@@ -224,8 +224,8 @@ p_ann <- ggplot() +
   guides(color = guide_legend(ncol = 2)) +
   plotTheme
 
-#ggsave(paste0(Dir, '/SST_anom_ts_', RptYr, '_ggolot.pdf'), plot=p_ann, width=6, height=5, units='in')
-#ggsave(paste0(Dir, '/SST_anom_ts_', RptYr, '_ggolot.png'), plot=p_ann, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/SST_anom_ts_', RptYr, '_ggolot.pdf'), plot=p_ann, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/SST_anom_ts_', RptYr, '_ggolot.png'), plot=p_ann, width=6, height=5, units='in')
 
 ```
 
@@ -466,8 +466,8 @@ my_diverging_scale <- scale_fill_gradient2(
 
 # Make the map
 p_map <- plot_chl_map(
-  currYr_file = rast(file.path(Dir, paste0('SST_yr', RptYr, '.nc'))),
-  climo_file = rast(file.path(Dir, 'SST_climo.nc')),
+  currYr_file = rast(file.path(Dir, paste0('sst_yr', RptYr, '.nc'))),   # names as get_sst_data.R writes them
+  climo_file = rast(file.path(Dir, 'sst_climo.nc')),
   fill_scale = my_diverging_scale,
   show_llbox = FALSE,
   contour_breaks = seq(10,30,by=5),
@@ -475,6 +475,10 @@ p_map <- plot_chl_map(
   proj_crs = "+proj=eck4 +lon_0=180 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
 )
 
+
+# Export the map as the book shows it (run_all.R sets CLIMATE_EXPORT=1)
+if (EXPORT) ggsave(filename = paste0(Dir, '/SST_map_', RptYr, '.pdf'), plot = p_map, width = 10, height = 6, units = 'in')
+if (EXPORT) ggsave(filename = paste0(Dir, '/SST_map_', RptYr, '.png'), plot = p_map, width = 10, height = 6, units = 'in')
 ```
 
 

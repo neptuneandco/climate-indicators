@@ -18,8 +18,10 @@ library(here)
 
 ```{r}
 #| include: false
-# Set report year (RptYr), to make things easier
-RptYr <- 2025
+# Report year: the same one the chapters used (RPT_YR, else report_year.txt).
+# run_all.R runs this file after the chapters have written their exports.
+source(here("R", "report_year.R"))
+RptYr <- report_year(here())
 ```
 
 ```{r}

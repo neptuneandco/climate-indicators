@@ -125,7 +125,7 @@ if (ann_co2$year[pass_400[1]] != 2015) {
 # Note that output csvs go in their own folder
 AtmosphericCO2 <- ann_co2 %>% select(year, mean)
 AtmosphericCO2 <- rename(AtmosphericCO2, ppm = mean)
-# write_csv(AtmosphericCO2, file = paste(here(), '/PelagicClimate_', RptYr, '/AtmosphericCO2_', RptYr, '.csv', sep = ""))
+if (EXPORT) write_csv(AtmosphericCO2, file = paste(here(), '/PelagicClimate_', RptYr, '/AtmosphericCO2_', RptYr, '.csv', sep = ""))
 ```
 
 ```{r}
@@ -141,8 +141,8 @@ CO2_dashboard <- atm_co2 %>%
   select(Date_Time, Year = year, Month = month, Value = average, Anom = deseasonalized, ID) %>%
   mutate(Value_lm = NA, Anom_lm = NA, Units = "ppm")
 
-# write_csv(CO2_dashboard, file = here("Indicator_Dashboard", "Data",
-#                                      paste('CO2_Dashboard_Data_', RptYr, '.csv', sep = "")))
+if (EXPORT) write_csv(CO2_dashboard, file = here("Indicator_Dashboard", "Data",
+                                      paste('CO2_Dashboard_Data_', RptYr, '.csv', sep = "")))
 ```
 
 ```{r}
@@ -206,7 +206,7 @@ p <- ggplot() +
   guides(color = guide_legend(ncol = 2)) +
   plotTheme
 
-#ggsave(paste0(Dir, '/AtmosphericCO2_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/AtmosphericCO2_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
 ```
 
 ```{r}

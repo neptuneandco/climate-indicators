@@ -107,9 +107,9 @@ j <- ridgefunc(dealerBE, betColor, BET_L50_kg, L50col='gray', xmax=105, bwidth=2
 k <- ridgefunc(dealerSW, swoColor, c(SW_L50_kg_f, SW_L50_kg_m), 'gray40', xmax=310, xmin=-10, alpha=1, overlap=2, bwidth=10) # try binwidth=10 as well
 
 # Save the plots as individual images
-#ggsave(plot = i, filename = paste0(Dir, '/SAFEdealerRidgeAllFish_', RptYr, '_redux.png'), width = 6, height = 8, dpi=300, units='in')
-#ggsave(plot = j, filename = paste0(Dir, '/SAFEdealerRidgeBET_', RptYr, '_redux.png'), width = 6, height = 8, dpi=300, units='in')
-#ggsave(plot = k, filename = paste0(Dir, '/SAFEdealerRidgeSWO_', RptYr, '_redux.png'), width = 6, height = 8, dpi=300, units='in')
+if (EXPORT) ggsave(plot = i, filename = paste0(Dir, '/SAFEdealerRidgeAllFish_', RptYr, '_redux.png'), width = 6, height = 8, dpi=300, units='in')
+if (EXPORT) ggsave(plot = j, filename = paste0(Dir, '/SAFEdealerRidgeBET_', RptYr, '_redux.png'), width = 6, height = 8, dpi=300, units='in')
+if (EXPORT) ggsave(plot = k, filename = paste0(Dir, '/SAFEdealerRidgeSWO_', RptYr, '_redux.png'), width = 6, height = 8, dpi=300, units='in')
 ```
 
 ```{r}
@@ -161,15 +161,15 @@ pBE <- histFunc(dealerBEClim, dealerBEYr, betColor, beye, ymin=0.14, ymax=0.165)
 pSW <- histFunc(dealerSWClim, dealerSWYr, swoColor, sword, ymin=0.11, ymax=0.13, xlab='Weight (kg)')
 plotStack <- pAll / pBE / pSW + plot_layout(heights = c(1,1,1.05))
 
-#ggsave(filename = paste0(Dir, '/SAFEdealerWeightDensDist_', RptYr, '_hist.png'), plotStack, width=6, height=7, units = 'in')
+if (EXPORT) ggsave(filename = paste0(Dir, '/SAFEdealerWeightDensDist_', RptYr, '_hist.png'), plotStack, width=6, height=7, units = 'in')
 
 
 # Save individual plots for the presentation 
-#ggsave(filename = paste0(Dir, '/SAFEdealerWeightDensDist_', RptYr, '_All_hist.png'), histFunc(dealerClim, dealerYr, allColor, beye, ymin=0.5, ymax=0.53, xlab='Weight (kg)'), width=6.6, height=2.5, units='in')
+if (EXPORT) ggsave(filename = paste0(Dir, '/SAFEdealerWeightDensDist_', RptYr, '_All_hist.png'), histFunc(dealerClim, dealerYr, allColor, beye, ymin=0.5, ymax=0.53, xlab='Weight (kg)'), width=6.6, height=2.5, units='in')
 
-#ggsave(filename = paste0(Dir, '/SAFEdealerWeightDensDist_', RptYr, '_BET_hist.png'), histFunc(dealerBEClim, dealerBEYr, betColor, beye, ymin=0.14, ymax=0.165, xlab='Weight (kg)'), width=6.6, height=2.5, units='in')
+if (EXPORT) ggsave(filename = paste0(Dir, '/SAFEdealerWeightDensDist_', RptYr, '_BET_hist.png'), histFunc(dealerBEClim, dealerBEYr, betColor, beye, ymin=0.14, ymax=0.165, xlab='Weight (kg)'), width=6.6, height=2.5, units='in')
 
-#ggsave(filename = paste0(Dir, '/SAFEdealerWeightDensDist_', RptYr, '_SWO_hist.png'), pSW, width=6.6, height=2.5, units='in')
+if (EXPORT) ggsave(filename = paste0(Dir, '/SAFEdealerWeightDensDist_', RptYr, '_SWO_hist.png'), pSW, width=6.6, height=2.5, units='in')
 
 ```
 

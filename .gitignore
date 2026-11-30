@@ -1,0 +1,49 @@
+# Made by run_all.R and the get_*.R data pulls; rebuild with `Rscript run_all.R`
+_logs/
+**/.*_cache.rds
+*.part
+Sea_Surface_Temperature/*.dat
+Sea_Surface_Temperature/*.nc
+Sea_Surface_Temperature/*_map_data_*.csv
+Ocean_Color/*.dat
+Ocean_Color/*.nc
+Ocean_Color/*_map_data_*.csv
+Median_Phytoplankton_Size/*.dat
+Median_Phytoplankton_Size/*.nc
+Median_Phytoplankton_Size/*_map_data_*.csv
+Temperature_at_Depth/*.dat
+Temperature_at_Depth/*.nc
+Temperature_at_Depth/*_map_data_*.csv
+Bigeye_Forecast/MedPhyto_Bigeye_Forecast_ts_*.dat
+Oceanic_pH/*.csv
+Oceanic_pH/*.dat
+Fronts/SAFE_*.nc
+Fronts/longline-front-*.csv
+Fronts/STFfigures/
+Fronts/TZCFfigures/
+
+# Exports the chapters write when run_all.R renders (CLIMATE_EXPORT=1); rebuild
+# with `Rscript run_all.R`. The dashboard's two aggregated files,
+# Indicator_Dashboard/Data/Dashboard_Data_<year>.csv and Dashboard_Map_Data_<year>.csv,
+# stay tracked: the published dashboard reads them.
+PelagicClimate_*/
+Indicator_Dashboard/Data/*_Dashboard_Data_*.csv
+*_ggolot.pdf
+*_ggolot.png
+*/*_map_[0-9][0-9][0-9][0-9].pdf
+*/*_map_[0-9][0-9][0-9][0-9].png
+Tropical_Cyclones/TC_*_[0-9][0-9][0-9][0-9].pdf
+Fronts/SAFE_FrontTrend_*.pdf
+Rplots.pdf
+
+# Quarto and R
+_build/
+.quarto/
+.Rhistory
+.RData
+
+# macOS
+.DS_Store
+
+/.quarto/
+**/*.quarto_ipynb

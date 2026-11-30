@@ -1,9 +1,24 @@
 # _common.R - Global parameters and libraries
 
 #------------------------------------------------------
-# Set the report year
+# The report year
 #------------------------------------------------------
-RptYr <- 2025
+# Not set here. It is the year the data were pulled for: the RPT_YR environment
+# variable when run_all.R renders, otherwise report_year.txt, which run_all.R
+# writes. To change it run `Rscript run_all.R <year>` (or edit report_year.txt).
+source(here::here("R", "report_year.R"))
+RptYr <- report_year(here::here())
+
+#------------------------------------------------------
+# Exports
+#------------------------------------------------------
+# Besides the book, the chapters write the portal CSVs (PelagicClimate_<year>/),
+# the Indicator Dashboard's per-indicator CSVs (Indicator_Dashboard/Data/) and
+# standalone figures. They do so when CLIMATE_EXPORT=1, which run_all.R sets; an
+# ordinary render writes nothing, as before. Every export line in the chapters
+# reads `if (EXPORT) ...`. run_all.R then aggregates the dashboard files.
+EXPORT <- identical(Sys.getenv("CLIMATE_EXPORT"), "1")
+if (EXPORT) dir.create(here::here(paste0("PelagicClimate_", RptYr)), showWarnings = FALSE)
 
 
 #------------------------------------------------------
@@ -86,7 +101,7 @@ plot_chl_map <- function(
   anom <- currYr_file - climo_file
   
   # 2. Determine Domain (Automatic from Raster vs Manual Input)
-  r_ext <- ext(currYr)
+  r_ext <- ext(currYr_file)
   dom_xmin <- if (is.null(xmin)) r_ext[1] else xmin
   dom_xmax <- if (is.null(xmax)) r_ext[2] else xmax
   dom_ymin <- if (is.null(ymin)) r_ext[3] else ymin
@@ -94,7 +109,7 @@ plot_chl_map <- function(
   
   # 3. Reproject Rasters
   anom_proj <- project(anom, proj_crs)
-  curr_proj <- project(currYr, proj_crs)
+  curr_proj <- project(currYr_file, proj_crs)
   
   # 4. Create Curved Map Outline from Domain Extent
   map_outline_sf <- st_polygon(list(matrix(c(

@@ -109,7 +109,7 @@ if (n_txt > 0 & n_txt < 4) {
 ann_pH <- rename(ann_pH, year = Year)
 ann_pH$pH <- format(round(ann_pH$pH, digits=2), nsmall = 2)
 
-#write_csv(ann_pH, file = paste(here(), '/PelagicClimate_', RptYr, '/pH_', RptYr, '.csv', sep = ""))
+if (EXPORT) write_csv(ann_pH, file = paste(here(), '/PelagicClimate_', RptYr, '/pH_', RptYr, '.csv', sep = ""))
 ```
 
 ```{r}
@@ -130,7 +130,7 @@ pH_dashboard <- pH_dates %>%
   select(Date_Time, Year, Month, Value = pH, Anom, ID, Value_lm, Anom_lm, Units)
 
 
-#write_csv(pH_dashboard, file = here("Indicator_Dashboard", "Data", paste('pH_Dashboard_Data_', RptYr, '.csv', sep = "")))
+if (EXPORT) write_csv(pH_dashboard, file = here("Indicator_Dashboard", "Data", paste('pH_Dashboard_Data_', RptYr, '.csv', sep = "")))
 ```
 
 ```{r}
@@ -187,7 +187,7 @@ p <- ggplot() +
   guides(color = guide_legend(ncol = 2)) +
   plotTheme # this is defined in the _common.R file
 
-#ggsave(paste0(Dir, '/Oceanic_pH_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/Oceanic_pH_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
 
 ```
 

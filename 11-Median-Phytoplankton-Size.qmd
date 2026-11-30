@@ -120,11 +120,11 @@ if (monthly_min_RptYr < monthly_min_PrevYrs) {
 # Thanks to Johanna Wren for the code! https://github.com/pwoodworth-jefcoats/climate-indicators/issues/29
 ann_size <- rename(ann_size, `ESD in um` = ESD_um)
 ann_size$`ESD in um` <- format(round(ann_size$`ESD in um`, digits=2), nsmall = 2)
-#write_csv(ann_size, file = paste(here(), '/PelagicClimate_', RptYr, '/MedianPhytoSize_', RptYr, '.csv', sep = ""))
+if (EXPORT) write_csv(ann_size, file = paste(here(), '/PelagicClimate_', RptYr, '/MedianPhytoSize_', RptYr, '.csv', sep = ""))
 
 ann_anom <- rename(ann_anom, `ESD in um` = Anom)
 ann_anom$`ESD in um` <- format(round(ann_anom$`ESD in um`, digits=2), nsmall = 2)
-#write_csv(ann_anom, file = paste(here(), '/PelagicClimate_', RptYr, '/MedianPhytoSizeAnomaly_', RptYr, '.csv', sep = ""))
+if (EXPORT) write_csv(ann_anom, file = paste(here(), '/PelagicClimate_', RptYr, '/MedianPhytoSizeAnomaly_', RptYr, '.csv', sep = ""))
 ```
 
 ```{r}
@@ -142,7 +142,7 @@ MD50_dashboard <- med_phyto_full %>%
          Value=ESD_um) %>% 
   dplyr::select(Date_Time, Year, Month, Value, Anom, ID, Value_lm, Anom_lm, Units)
 
-#write.csv(MD50_dashboard, file = here("Indicator_Dashboard", "Data", paste('MD50_Dashboard_Data_', RptYr, '.csv', sep = "")), row.names = F)
+if (EXPORT) write.csv(MD50_dashboard, file = here("Indicator_Dashboard", "Data", paste('MD50_Dashboard_Data_', RptYr, '.csv', sep = "")), row.names = F)
 ```
 
 ```{r}
@@ -198,9 +198,9 @@ plotTheme <- theme_minimal() +
         legend.text = element_text(size=12),legend.key.spacing.y = unit(-0.13,'cm'), legend.key.spacing.x = unit(1.5,'cm'))
 
 # Plot using ggplot
-legendInfo <- as.factor(c(paste0('Mothly average, 1985-', RptYr-1), 
-                          paste0('Annual average, 1985-', RptYr-1), 
-                          paste0('Mothly average, ', RptYr), 
+legendInfo <- as.factor(c(paste0('Monthly average, 1998-', RptYr-1), 
+                          paste0('Annual average, 1998-', RptYr-1), 
+                          paste0('Monthly average, ', RptYr), 
                           paste0('Annual average, ', RptYr),
                           paste0('Long-term Trend')))
 levels(legendInfo) <- levels(legendInfo)[c(4,5,1,2,3)] # To arrange in preferred order for the legend, otherwise it's alphabetical
@@ -219,8 +219,8 @@ p <- ggplot() +
   guides(color = guide_legend(ncol = 2)) +
   plotTheme
 
-#ggsave(paste0(Dir, '/Median_Phyto_Size_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
-#ggsave(paste0(Dir, '/Median_Phyto_Size_ts_', RptYr, '_ggolot.png'), plot=p, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/Median_Phyto_Size_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/Median_Phyto_Size_ts_', RptYr, '_ggolot.png'), plot=p, width=6, height=5, units='in')
 
 ### Anomaly plot
 # Calculate annual means
@@ -243,8 +243,8 @@ p_ann <- ggplot() +
   guides(color = guide_legend(ncol = 2)) +
   plotTheme
 
-#ggsave(paste0(Dir, '/Median_Phyto_Size_anom_ts_', RptYr, '_ggolot.pdf'), plot=p_ann, width=7, height=5, units='in')
-#ggsave(paste0(Dir, '/Median_Phyto_Size_anom_ts_', RptYr, '_ggolot.png'), plot=p_ann, width=7, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/Median_Phyto_Size_anom_ts_', RptYr, '_ggolot.pdf'), plot=p_ann, width=7, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/Median_Phyto_Size_anom_ts_', RptYr, '_ggolot.png'), plot=p_ann, width=7, height=5, units='in')
 
 ```
 
@@ -301,8 +301,8 @@ p_map <- ggplot() +
                                title.theme=element_text(angle=270, hjust=0.5, vjust=0.5))) #+  #this bit of code gives different aesthetics to the colorbar on the left and legend on the bottom.
   #labs(title = paste(RptYr, 'anomaly (shaded) and average (contours)'))  #add figure title
 
-#ggsave(filename = paste0(Dir, '/Median_Phyto_Size_map_', RptYr, '.pdf'), plot=p_map, width = 7, height = 3.8)
-#ggsave(filename = paste0(Dir, '/Median_Phyto_Size_map_', RptYr, '.png'), plot=p_map, width = 7, height = 3.8)
+if (EXPORT) ggsave(filename = paste0(Dir, '/Median_Phyto_Size_map_', RptYr, '.pdf'), plot=p_map, width = 7, height = 3.8)
+if (EXPORT) ggsave(filename = paste0(Dir, '/Median_Phyto_Size_map_', RptYr, '.png'), plot=p_map, width = 7, height = 3.8)
 
 ```
 

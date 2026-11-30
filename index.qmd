@@ -22,7 +22,7 @@ Based on the information provided by the indicators in this chapter, long-term c
 #| out-width: "90%"
 #| fig-prefix: "Figure 3.4-"
 
-knitr::include_graphics(here::here("StoryLines_and_Tables", "Indicator-Table-2025_newFont.png"))
+knitr::include_graphics(here::here("StoryLines_and_Tables", paste0("Indicator-Table-", RptYr, "_newFont.png")))
 ```
 
 ## Selected Indicators

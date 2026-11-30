@@ -82,7 +82,7 @@ NPGO_dashboard <- NPGO_full %>%
   mutate(Anom = NA, ID = "NPGO", Value_lm = NA, Anom_lm = NA, Units = "North Pacific Gyre Oscillation") |>
   filter(Year <= RptYr) 
 
-#write_csv(NPGO_dashboard, file = here("Indicator_Dashboard", "Data", paste('NPGO_Dashboard_Data_', RptYr, '.csv', sep = "")))
+if (EXPORT) write_csv(NPGO_dashboard, file = here("Indicator_Dashboard", "Data", paste('NPGO_Dashboard_Data_', RptYr, '.csv', sep = "")))
 ```
 
 ```{r}
@@ -125,8 +125,8 @@ p <- ggplot() +
   guides(color = guide_legend(ncol = 2)) +
   plotTheme
 
-#ggsave(paste0(Dir, '/NPGO_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
-#ggsave(paste0(Dir, '/NPGO_ts_', RptYr, '_ggolot.png'), plot=p, width=8, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/NPGO_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/NPGO_ts_', RptYr, '_ggolot.png'), plot=p, width=8, height=5, units='in')
 
 ```
 

@@ -77,7 +77,7 @@ PDO_dashboard <- PDO_full %>%
   mutate(Anom = NA, ID = "PDO", Value_lm = NA, Anom_lm = NA, Units = "Pacific Decadal Oscillation") |>
   filter(Year <= RptYr) 
 
-#write_csv(PDO_dashboard, file = here("Indicator_Dashboard", "Data", paste('PDO_Dashboard_Data_', RptYr, '.csv', sep = "")))
+if (EXPORT) write_csv(PDO_dashboard, file = here("Indicator_Dashboard", "Data", paste('PDO_Dashboard_Data_', RptYr, '.csv', sep = "")))
 ```
 
 ```{r}

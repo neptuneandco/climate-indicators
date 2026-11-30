@@ -117,11 +117,11 @@ if (monthly_min_RptYr < monthly_min_PrevYrs) {
 # Thanks to Johanna Wren for the code! https://github.com/pwoodworth-jefcoats/climate-indicators/issues/29
 ann_Chl <- rename(ann_Chl, `mg/m^3` = Chl_mgm3)
 ann_Chl$`mg/m^3` <- format(round(ann_Chl$`mg/m^3`, digits=2), nsmall = 2)
-#write_csv(ann_Chl, file = paste(here(), '/PelagicClimate_', RptYr, '/CHL_', RptYr, '.csv', sep = ""))
+if (EXPORT) write_csv(ann_Chl, file = paste(here(), '/PelagicClimate_', RptYr, '/CHL_', RptYr, '.csv', sep = ""))
 
 ann_anom <- rename(ann_anom, `mg/m^3` = Anom)
 ann_anom$`mg/m^3` <- format(round(ann_anom$`mg/m^3`, digits=2), nsmall = 2)
-#write_csv(ann_anom, file = paste(here(), '/PelagicClimate_', RptYr, '/CHLanomaly_', RptYr, '.csv', sep = ""))
+if (EXPORT) write_csv(ann_anom, file = paste(here(), '/PelagicClimate_', RptYr, '/CHLanomaly_', RptYr, '.csv', sep = ""))
 ```
 
 ```{r}
@@ -139,7 +139,7 @@ Chl_dashboard <- Chl_full %>%
          Value=Chl_mgm3) %>% 
   dplyr::select(Date_Time, Year, Month, Value, Anom, ID, Value_lm, Anom_lm, Units)
 
-#write.csv(Chl_dashboard, file = here("Indicator_Dashboard", "Data", paste('Chl_Dashboard_Data_', RptYr, '.csv', sep = "")), row.names = F)
+if (EXPORT) write.csv(Chl_dashboard, file = here("Indicator_Dashboard", "Data", paste('Chl_Dashboard_Data_', RptYr, '.csv', sep = "")), row.names = F)
 ```
 
 ```{r}
@@ -194,8 +194,8 @@ p <- ggplot() +
   guides(color = guide_legend(ncol = 2)) +
   plotTheme
 
-#ggsave(paste0(Dir, '/Chl_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
-#ggsave(paste0(Dir, '/Chl_ts_', RptYr, '_ggolot.png'), plot=p, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/Chl_ts_', RptYr, '_ggolot.pdf'), plot=p, width=6, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/Chl_ts_', RptYr, '_ggolot.png'), plot=p, width=6, height=5, units='in')
 
 ### Anomaly plot
 # Calculate annual means
@@ -220,8 +220,8 @@ p_ann <- ggplot() +
   guides(color = guide_legend(ncol = 2)) +
   plotTheme
 
-#ggsave(paste0(Dir, '/Chl_anom_ts_', RptYr, '_ggolot.pdf'), plot=p_ann, width=7, height=5, units='in')
-#ggsave(paste0(Dir, '/Chl_anom_ts_', RptYr, '_ggolot.png'), plot=p_ann, width=7, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/Chl_anom_ts_', RptYr, '_ggolot.pdf'), plot=p_ann, width=7, height=5, units='in')
+if (EXPORT) ggsave(paste0(Dir, '/Chl_anom_ts_', RptYr, '_ggolot.png'), plot=p_ann, width=7, height=5, units='in')
 
 ```
 
@@ -284,8 +284,8 @@ p_ann <- ggplot() +
 #                                  title.theme=element_text(hjust=0.5, vjust=1))) #+  #this bit of code gives different aesthetics to the colorbar on the left and legend on the bottom.
 #   #labs(title = paste(RptYr, 'anomaly (shaded) and average (contours)'))  #add figure title
   
-# ggsave(filename = paste0(Dir, '/Chl_map_', RptYr, '.pdf'), plot=p_map, width = 7, height = 3.8)
-# ggsave(filename = paste0(Dir, '/Chl_map_', RptYr, '.png'), plot=p_map, width = 7, height = 3.8)
+#ggsave(filename = paste0(Dir, '/Chl_map_', RptYr, '.pdf'), plot=p_map, width = 7, height = 3.8)
+#ggsave(filename = paste0(Dir, '/Chl_map_', RptYr, '.png'), plot=p_map, width = 7, height = 3.8)
 
 # 
 # library(rnaturalearth)
@@ -476,6 +476,10 @@ p_map <- plot_chl_map(
   proj_crs = "+proj=eck4 +lon_0=180 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
 )
 
+
+# Export the map as the book shows it (run_all.R sets CLIMATE_EXPORT=1)
+if (EXPORT) ggsave(filename = paste0(Dir, '/Chl_map_', RptYr, '.pdf'), plot = p_map, width = 10, height = 6, units = 'in')
+if (EXPORT) ggsave(filename = paste0(Dir, '/Chl_map_', RptYr, '.png'), plot = p_map, width = 10, height = 6, units = 'in')
 ```
 
 
@@ -531,7 +535,7 @@ p_ann
 \
 **Timeframe:** Monthly  
 \
-**Region/Location:** Hawaiʻi-based longline region: 5° – 45°N, 180° – 120°W  
+**Region/Location:** Hawaiʻi-based longline region: 15° – 45°N, 180° – 120°W  
 \
 **Measurement Platform:** Satellite  
 \

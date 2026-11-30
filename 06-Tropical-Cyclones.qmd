@@ -281,7 +281,7 @@ p <- ggplot() +
         scale_y_continuous(breaks=seq(-40,40,by=20)) +
         xlab(NULL) + ylab(NULL)
   
-#ggsave(filename = paste0(Dir, '/TC_map_', RptYr, '.pdf'), plot = p, width=7.8, height=4, units='in')
+if (EXPORT) ggsave(filename = paste0(Dir, '/TC_map_', RptYr, '.pdf'), plot = p, width=7.8, height=4, units='in')
 
 ```
 
@@ -372,7 +372,7 @@ TCcounts <- ggplot(plot_data, aes(x = Year)) +
     color = guide_legend(ncol = 1, order = 2, override.aes = list(linewidth = 1.2))   # Column 2: ACE Metrics
   )
 
-#ggsave(filename = paste0(Dir, '/TC_counts_', RptYr, '.pdf'), plot = p, width=8, height=8, units='in')
+if (EXPORT) ggsave(filename = paste0(Dir, '/TC_counts_', RptYr, '.pdf'), plot = TCcounts, width=8, height=8, units='in')
 
 ```
 
@@ -465,32 +465,39 @@ Storms other than tropical cyclones were filtered out by selecting only storms w
 # This is below the text for the SAFE report because it changes variable names
 # Write csvs for portal
 # Note that output csvs go in their own folder
-# EP_counts <- rename(EP_counts, 
-#                     `EP Named Storms` = NumberNamed,
-#                     `EP Hurricanes` = NumberCyclones,
-#                     `EP Major Hurricanes` = NumberMajor,
-#                     `EP Annual ACE Index (kts^2)` = ACE)
-# CP_counts <- rename(CP_counts, 
-#                     `CP Named Storms` = NumberNamed,
-#                     `CP Hurricanes` = NumberCyclones,
-#                     `CP Major Hurricanes` = NumberMajor,
-#                     `CP Annual ACE Index (kts^2)` = ACE)
-# WP_counts <- rename(WP_counts, 
-#                     `WP Named Storms` = NumberNamed,
-#                     `WP Typhoons` = NumberCyclones,
-#                     `WP Major Typhoons` = NumberMajor,
-#                     `WP Annual ACE Index (kts^2)` = ACE)
-# SP_counts <- rename(SP_counts, 
-#                     `SP Named Storms` = NumberNamed,
-#                     `SP Cyclones` = NumberCyclones,
-#                     `SP Major Cyclones` = NumberMajor,
-#                     `SP Annual ACE Index (kts^2)` = ACE)
-# 
-# Storm_Counts <- cbind(EP_counts[,1:4], CP_counts[,2:4], WP_counts[,2:4], SP_counts[,2:4])
-# ACEindex <- cbind(EP_counts[,c(1,5)], CP_counts[,5], WP_counts[,5], SP_counts[,5])
-# 
-# write_csv(Storm_Counts, file = paste(here(), '/PelagicClimate_', RptYr, '/StormCounts_', RptYr, '.csv', sep = ""))
-# write_csv(ACEindex, file = paste(here(), '/PelagicClimate_', RptYr, '/ACEindex_', RptYr, '.csv', sep = ""))
+if (EXPORT) {
+  # The chapter now keeps every basin in All_counts (complete for 1980 to RptYr);
+  # split it into the per-basin tables this export was written for.
+  for (b in c("EP", "CP", "WP", "SP"))
+    assign(paste0(b, "_counts"), All_counts %>% filter(Basin == b) %>% arrange(Year) %>%
+             select(Year, NumberNamed, NumberCyclones, NumberMajor, ACE))
+  EP_counts <- rename(EP_counts, 
+                      `EP Named Storms` = NumberNamed,
+                      `EP Hurricanes` = NumberCyclones,
+                      `EP Major Hurricanes` = NumberMajor,
+                      `EP Annual ACE Index (kts^2)` = ACE)
+  CP_counts <- rename(CP_counts, 
+                      `CP Named Storms` = NumberNamed,
+                      `CP Hurricanes` = NumberCyclones,
+                      `CP Major Hurricanes` = NumberMajor,
+                      `CP Annual ACE Index (kts^2)` = ACE)
+  WP_counts <- rename(WP_counts, 
+                      `WP Named Storms` = NumberNamed,
+                      `WP Typhoons` = NumberCyclones,
+                      `WP Major Typhoons` = NumberMajor,
+                      `WP Annual ACE Index (kts^2)` = ACE)
+  SP_counts <- rename(SP_counts, 
+                      `SP Named Storms` = NumberNamed,
+                      `SP Cyclones` = NumberCyclones,
+                      `SP Major Cyclones` = NumberMajor,
+                      `SP Annual ACE Index (kts^2)` = ACE)
+
+  Storm_Counts <- cbind(EP_counts[,1:4], CP_counts[,2:4], WP_counts[,2:4], SP_counts[,2:4])
+  ACEindex <- cbind(EP_counts[,c(1,5)], CP_counts[,5], WP_counts[,5], SP_counts[,5])
+
+  write_csv(Storm_Counts, file = paste(here(), '/PelagicClimate_', RptYr, '/StormCounts_', RptYr, '.csv', sep = ""))
+  write_csv(ACEindex, file = paste(here(), '/PelagicClimate_', RptYr, '/ACEindex_', RptYr, '.csv', sep = ""))
+}
 ```
 
 -->

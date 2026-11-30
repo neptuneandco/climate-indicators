@@ -47,14 +47,19 @@ prep_map_data <- function(indicator, raster_ann, raster_clim, min_x, max_x, min_
   
 }
 
+# Report year: the same one the chapters and data pulls used (RPT_YR, else
+# report_year.txt). run_all.R runs this file after the data pulls.
+source(here("R", "report_year.R"))
+RptYr <- report_year(here())
+
 #read in raster data
-tatd_2024 <- raster(here("Temperature_at_Depth","T_at_200300_yr2025.nc"))
+tatd_2024 <- raster(here("Temperature_at_Depth", paste0("T_at_200300_yr", RptYr, ".nc")))
 tatd_clim <- raster(here("Temperature_at_Depth", "T_at_200300_climo_1980thru2009.nc"))
-sst_2024 <- raster(here("Sea_Surface_Temperature", "sst_yr2025_dashboard.nc"))
+sst_2024 <- raster(here("Sea_Surface_Temperature", paste0("sst_yr", RptYr, "_dashboard.nc")))
 sst_clim <- raster(here("Sea_Surface_Temperature", "sst_climo_dashboard.nc"))
-chl_2024 <- raster(here("Ocean_Color", "chl_yr2025_dashboard.nc")) 
+chl_2024 <- raster(here("Ocean_Color", paste0("chl_yr", RptYr, "_dashboard.nc"))) 
 chl_clim <- raster(here("Ocean_Color", "chl_climo_dashboard.nc")) 
-md50_2024 <- raster(here("Median_Phytoplankton_Size", "medphyto_yr2025_dashboard.nc"))
+md50_2024 <- raster(here("Median_Phytoplankton_Size", paste0("medphyto_yr", RptYr, "_dashboard.nc")))
 md50_clim <- raster(here("Median_Phytoplankton_Size", "medphyto_climo_dashboard.nc"))
 
 # get lat coordinates from raw data
@@ -104,7 +109,7 @@ plot(md50_out[[2]])
 
 #combine data and write to file
 raster_df_all <- bind_rows(tatd_out[[3]], sst_out[[3]], chl_out[[3]], md50_out[[3]])
-write.csv(raster_df_all, here("Indicator_Dashboard", "Data", "Dashboard_Map_Data_2025.csv"))
+write.csv(raster_df_all, here("Indicator_Dashboard", "Data", paste0("Dashboard_Map_Data_", RptYr, ".csv")))
 # write.csv(tatd_out[[3]], here("Temperature_at_Depth", "TempAtDepth_map_data_2025.csv"))
 # write.csv(sst_out[[3]], here("Sea_Surface_Temperature", "SST_map_data_2025.csv"))
 # write.csv(chl_out[[3]], here("Ocean_Color", "Chl_map_data_2025.csv"))
