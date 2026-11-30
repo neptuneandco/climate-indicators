@@ -46,6 +46,7 @@ for (fr in sys.frames()) if (!is.null(fr$ofile)) script_dir <- dirname(normalize
 sourced <- !is.null(script_dir)   # TRUE when run with RStudio's Source button
 if (is.null(script_dir)) {
   f <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+  f <- gsub("~+~", " ", f, fixed = TRUE)   # Rscript writes each space in the path as ~+~
   script_dir <- if (length(f)) dirname(normalizePath(f)) else getwd()
 }
 root <- script_dir
