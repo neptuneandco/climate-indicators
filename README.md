@@ -8,7 +8,8 @@ a word document. The Quarto book is rendered to a word document for now.
 
 From RStudio, with no terminal: open `run_all.R`, check the settings near its top
 (report year, render, export, refresh) and click **Source** (Cmd+Shift+S on a Mac,
-Ctrl+Shift+S on Windows). The first run installs any missing R packages from CRAN;
+Ctrl+Shift+S on Windows). Each run first loads every R package it needs in a fresh R
+session and installs from CRAN any that are missing or will not load;
 the first render installs `elementalist` and `nmfspalette` from GitHub. It needs R
 4.4 or later, RStudio and Quarto. The same from a terminal:
 

@@ -53,19 +53,52 @@ root <- script_dir
 
 # R packages: the data pulls, the dashboard files, and the chapters. _common.r would
 # install its own set during the render; installing them here shows progress first.
-needed_pk <- c("knitr", "rmarkdown", "pacman", "ncdf4", "httr2", "seacarb", "dplyr", "readr", "lubridate",
+# pak is listed because _common.r installs it during the render, where R has no CRAN
+# mirror set and the install fails. ggplot2, tidyr and the rest of the tidyverse are
+# listed one by one because the chapters call them directly, and a tidyverse install
+# that is missing one of them still counts as installed.
+needed_pk <- c("knitr", "rmarkdown", "pacman", "pak", "ncdf4", "httr2", "seacarb", "dplyr", "readr", "lubridate",
                "english", "maps", "raster", "plotly", "rnaturalearthdata",
-               "tidyverse", "here", "gridExtra", "stringr", "geomtextpath", "scales", "terra", "tidyterra",
+               "tidyverse", "ggplot2", "tidyr", "purrr", "tibble", "forcats", "broom", "rvest", "xml2", "vroom",
+               "here", "gridExtra", "stringr", "geomtextpath", "scales", "terra", "tidyterra",
                "metR", "sf", "rnaturalearth")
-missing_pk <- needed_pk[!vapply(needed_pk, requireNamespace, logical(1), quietly = TRUE)]
-if (length(missing_pk)) {
+rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+# Each package is loaded in a fresh R session, as the render loads it, so one that is
+# missing, half installed or too old for another shows up here. Otherwise the chapters'
+# pacman::p_load() only warns, and the render stops partway through on an error such as
+# 'could not find function "theme_minimal"'. Returns the packages that fail, with why.
+pk_problems <- function(pk) {
+  f <- tempfile(fileext = ".R"); on.exit(unlink(f))
+  writeLines(c(paste0("pk <- c(", paste0('"', pk, '"', collapse = ", "), ")"),
+               "for (p in pk) {",
+               "  e <- tryCatch({ suppressPackageStartupMessages(library(p, character.only = TRUE)); NULL },",
+               "                error = function(e) conditionMessage(e))",
+               "  if (!is.null(e)) cat('PKGFAIL', p, gsub('\\\\s+', ' ', e), '\\n', sep = '\\t')",
+               "}",
+               "cat('PKGDONE\\n')"), f)
+  out <- suppressWarnings(system2(rscript, shQuote(f), stdout = TRUE, stderr = TRUE))
+  if (!any(out == "PKGDONE"))
+    stop("Could not check the R packages:\n", paste(tail(out, 10), collapse = "\n"), call. = FALSE)
+  out <- strsplit(grep("^PKGFAIL\t", out, value = TRUE), "\t")
+  setNames(vapply(out, `[`, "", 3), vapply(out, `[`, "", 2))
+}
+cat("Checking R packages ... "); utils::flush.console()
+bad <- pk_problems(needed_pk)
+cat(if (length(bad)) "\n" else "ok\n\n")
+if (length(bad)) {
+  broken <- vapply(names(bad), function(p) nzchar(system.file(package = p)), logical(1))
+  if (any(broken))
+    cat("Installed but will not load:\n", paste0("  ", names(bad)[broken], ": ", bad[broken], "\n"), sep = "")
   if (!isTRUE(settings$install_missing))
-    stop("Missing R packages: ", paste(missing_pk, collapse = ", "),
+    stop("R packages to install: ", paste(names(bad), collapse = ", "),
          ". Set install_missing = TRUE, or install them from RStudio's Packages pane.", call. = FALSE)
-  cat("Installing ", length(missing_pk), " R package(s) from CRAN: ", paste(missing_pk, collapse = ", "), "\n", sep = "")
-  utils::install.packages(missing_pk, repos = "https://cloud.r-project.org")
-  still <- missing_pk[!vapply(missing_pk, requireNamespace, logical(1), quietly = TRUE)]
-  if (length(still)) stop("These packages did not install: ", paste(still, collapse = ", "), call. = FALSE)
+  cat("Installing ", length(bad), " R package(s) from CRAN: ", paste(names(bad), collapse = ", "), "\n", sep = "")
+  utils::install.packages(names(bad), repos = "https://cloud.r-project.org")
+  bad <- pk_problems(names(bad))
+  if (length(bad))
+    stop("These R packages still will not load:\n", paste0("  ", names(bad), ": ", bad, collapse = "\n"),
+         "\nUpdating the packages named in the message (RStudio's Packages pane, Update) usually fixes it.",
+         call. = FALSE)
 }
 source(file.path(root, "R", "erddap.R"))
 
@@ -115,7 +148,6 @@ steps <- c(
 )
 log_dir <- file.path(root, "_logs")
 dir.create(log_dir, showWarnings = FALSE)
-rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
 ok <- logical(0)
 cat("\nData pulls (logs in _logs/):\n")
 for (nm in names(steps)) {
