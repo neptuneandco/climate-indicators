@@ -70,7 +70,9 @@ into `SAFE_outputs/<year>/`: the chapter in Word and each captioned figure as a 
 taken from the Word file and named by its figure number (`figures/Figure_3.4-01.png`
 and so on), with a `README.txt` that lists them. The PS pipeline does the same with
 the same code (`R/safe_outputs.R`), so both chapters hand over their results in one
-layout. Git ignores the folder.
+layout. Git ignores the folder. The PS pipeline, which also reads this chapter's
+climate values, is in the private repository
+[github.com/neptuneandco/safe-protected-species](https://github.com/neptuneandco/safe-protected-species).
 
 Not exported: the raw-download "save a copy" lines (CO2, RONI, PDO, NPGO) stay
 commented out, and chapters 12-15 are not in the book (see below).
