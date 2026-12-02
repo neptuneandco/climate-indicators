@@ -47,3 +47,6 @@ _build/
 
 /.quarto/
 **/*.quarto_ipynb
+
+# Copies of what goes into the report, made by run_all.R (step 6)
+SAFE_outputs/

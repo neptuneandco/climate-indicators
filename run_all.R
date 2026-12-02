@@ -21,6 +21,9 @@
 #    Indicator_Dashboard/Data/Dashboard_Data_<year>.csv and
 #    Dashboard_Map_Data_<year>.csv, and points the dashboard's resource_files at
 #    them, then lists every export written.
+# 6. Copies what goes into the SAFE report into SAFE_outputs/<year>/, in the same
+#    layout as the PS pipeline's: the chapter in Word and its figures as PNG, taken
+#    from the Word file and named by their figure numbers (R/safe_outputs.R).
 #
 # Re-runs are quick: each pull caches what it downloaded and checks the cache
 # against the server.
@@ -274,6 +277,22 @@ if (!export) {
     cat("  Not written this run:\n", paste0("     ", sub(paste0(root, "/"), "", gone, fixed = TRUE), "\n"), sep = "")
   }
 }
+# ---- 6. SAFE_outputs -----------------------------------------------------------------
+# Copies of what goes into the SAFE report, in the same layout as the PS pipeline's
+# (R/safe_outputs.R). Only after a render: the copies come from the Word file.
+if (isTRUE(rendered)) {
+  source(file.path(root, "R", "safe_outputs.R"))
+  docx <- list.files(file.path(root, "_build"), pattern = "\\.docx$", full.names = TRUE)
+  docx <- docx[which.max(file.mtime(docx))]   # named after the folder, so not fixed
+  so <- tryCatch(safe_collect(root, rpt_yr, "Pelagic ocean and climate indicators chapter",
+                              docx = docx, made_by = "run_all.R",
+                              note = c("", "The chapter has no Word tables: its indicator summary table is a picture,",
+                                       "the first figure. Not here: the data series, which are in",
+                                       paste0("PelagicClimate_", rpt_yr, "/ and Indicator_Dashboard/Data/."))),
+                 error = function(e) { cat("\nCould not fill SAFE_outputs: ", conditionMessage(e), "\n", sep = ""); NULL })
+  if (!is.null(so)) cat(sprintf("\nSAFE_outputs: %d file(s) copied into %s\n", length(so$written), so$dir))
+}
+
 if (!all(ok) || !exports_ok) {
   if (sourced) stop("Finished with problems: see the FAIL lines above and the logs in _logs/.", call. = FALSE)
   quit(status = 1)   # from a terminal: a non-zero exit status

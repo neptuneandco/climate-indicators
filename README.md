@@ -63,6 +63,15 @@ year from `report_year.txt`, like the chapters. The dashboard opens on the newes
 year whose two files are both present. Publishing the dashboard to Posit Connect is
 still a manual step.
 
+### SAFE_outputs
+
+At the end of a run that rendered, `run_all.R` copies what goes into the SAFE report
+into `SAFE_outputs/<year>/`: the chapter in Word and each captioned figure as a PNG,
+taken from the Word file and named by its figure number (`figures/Figure_3.4-01.png`
+and so on), with a `README.txt` that lists them. The PS pipeline does the same with
+the same code (`R/safe_outputs.R`), so both chapters hand over their results in one
+layout. Git ignores the folder.
+
 Not exported: the raw-download "save a copy" lines (CO2, RONI, PDO, NPGO) stay
 commented out, and chapters 12-15 are not in the book (see below).
 
