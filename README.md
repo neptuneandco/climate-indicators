@@ -17,6 +17,7 @@ the first render installs `elementalist` and `nmfspalette` from GitHub. It needs
 Rscript run_all.R              # report year = latest complete year on the ERDDAP sources
 Rscript run_all.R 2025         # a particular report year
 Rscript run_all.R --no-render  # pull the data only
+Rscript run_all.R --no-pull    # render and export from the data already pulled
 Rscript run_all.R --refresh    # ignore the download caches and pull everything again
 Rscript run_all.R --no-export  # the book only, without the exports
 ```
@@ -37,6 +38,16 @@ and month, and re-checks a few of them against the server every run; if the serv
 has reprocessed a dataset, that dataset is pulled again. The ERDDAP rules (months
 from each dataset's time axis, report-year grids, caching) are in `R/erddap.R`; the
 year logic is in `R/report_year.R`.
+
+`--no-pull` (or `pull = FALSE` in the settings) skips the pulls and renders and
+exports from the data already on disk, for the year in `report_year.txt` unless
+another is given. Use it when a run pulled everything but did not render.
+
+The empty `.here` file tells `here::here()`, which the chapters use to find their
+files, that this folder is the project's root. Without it, a copy of the folder
+with no `.git` (a zip download) placed inside another project, such as beside
+`run_ps_pipeline.R` in the PS pipeline, would look for its files in that project
+instead. `run_all.R` checks this before the pulls, and adds the file if it is missing.
 
 ### Exports
 

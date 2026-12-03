@@ -3,6 +3,7 @@
 #   Rscript run_all.R                   # report year = latest complete year on the ERDDAP sources
 #   Rscript run_all.R 2025              # a particular report year
 #   Rscript run_all.R 2025 --no-render  # pull the data only
+#   Rscript run_all.R --no-pull         # render and export from the data already pulled
 #   Rscript run_all.R --refresh         # ignore the download caches and pull everything again
 #   Rscript run_all.R --no-export       # render the book only, without the exports in step 5
 #
@@ -38,6 +39,7 @@
 settings <- list(
   report_year     = NA,     # NA = the latest complete year on the ERDDAP sources, or a year such as 2025
   render          = TRUE,   # FALSE = pull the data only
+  pull            = TRUE,   # FALSE = skip the data pulls; render and export from the data already pulled
   export          = TRUE,   # FALSE = render the book without the exports
   refresh         = FALSE,  # TRUE  = ignore the download caches and pull everything again
   install_missing = TRUE    # install any missing R packages from CRAN first
@@ -105,15 +107,38 @@ if (length(bad)) {
 }
 source(file.path(root, "R", "erddap.R"))
 
+# The book finds this folder with here::here(), which stops at the nearest folder that
+# holds a .here file, an .Rproj file or .git. This folder's .here keeps it here when
+# the folder sits inside another project (beside run_ps_pipeline.R, say) and has no
+# .git of its own, as in a zip download. Checked now, in a fresh R started here as
+# the render starts it, rather than when the render begins hours later.
+here_root <- function() {
+  owd <- setwd(root); on.exit(setwd(owd))
+  out <- suppressWarnings(system2(rscript, c("-e", shQuote("cat(here::here())")), stdout = TRUE, stderr = FALSE))
+  if (length(out)) normalizePath(utils::tail(out, 1), mustWork = FALSE) else ""
+}
+if (!identical(here_root(), normalizePath(root))) {
+  if (!file.exists(file.path(root, ".here"))) {
+    file.create(file.path(root, ".here"))
+    cat("Added an empty .here file to this folder, so the book finds its files here.\n\n")
+  }
+  if (!identical(here_root(), normalizePath(root)))
+    stop("here::here() finds ", here_root(), ", not this folder, so the book would not find its files. ",
+         "Is there a .here file here?", call. = FALSE)
+}
+
 args   <- commandArgs(trailingOnly = TRUE)
 if (!length(args))   # no command-line options: take them from the settings above
   args <- as.character(c(if (!is.na(settings$report_year)) settings$report_year,
             if (!isTRUE(settings$render)) "--no-render",
+            if (!isTRUE(settings$pull)) "--no-pull",
             if (!isTRUE(settings$export)) "--no-export",
             if (isTRUE(settings$refresh)) "--refresh"))
 flags  <- args[startsWith(args, "--")]
 yr_arg <- args[!startsWith(args, "--")]
-unknown <- setdiff(flags, c("--no-render", "--refresh", "--no-export"))
+unknown <- setdiff(flags, c("--no-render", "--no-pull", "--refresh", "--no-export"))
+pull    <- !("--no-pull" %in% flags)
+if (!pull && "--no-render" %in% flags) stop("--no-pull with --no-render leaves nothing to do.", call. = FALSE)
 if (length(unknown)) stop("Unknown option(s): ", paste(unknown, collapse = " "), call. = FALSE)
 
 # ---- 1. Report year -----------------------------------------------------------
@@ -122,6 +147,13 @@ if (length(yr_arg)) {
   rpt_yr <- suppressWarnings(as.integer(yr_arg[1]))
   if (is.na(rpt_yr)) stop("The report year must be a number, got '", yr_arg[1], "'", call. = FALSE)
   cat("Report year ", rpt_yr, " (given on the command line)\n", sep = "")
+} else if (!pull) {
+  # no pull: the year the data on disk were pulled for
+  rpt_yr <- suppressWarnings(as.integer(readLines(file.path(root, "report_year.txt"), n = 1, warn = FALSE)))
+  if (!length(rpt_yr) || is.na(rpt_yr))
+    stop("--no-pull needs the year the data were pulled for: report_year.txt has none. ",
+         "Give it, as in Rscript run_all.R 2025 --no-pull.", call. = FALSE)
+  cat("Report year ", rpt_yr, " (from report_year.txt, the year the data were pulled for)\n", sep = "")
 } else {
   sources <- c("Sea surface temperature"   = "CRW_sst_v3_1_monthly",
                "Chlorophyll-a"             = "esa-cci-chla-monthly-v6-0",
@@ -152,7 +184,10 @@ steps <- c(
 log_dir <- file.path(root, "_logs")
 dir.create(log_dir, showWarnings = FALSE)
 ok <- logical(0)
-cat("\nData pulls (logs in _logs/):\n")
+if (!pull) {
+  cat("\nSkipping the data pulls (--no-pull): rendering from the data already pulled.\n")
+  steps <- steps[0]
+} else cat("\nData pulls (logs in _logs/):\n")
 for (nm in names(steps)) {
   log <- file.path(log_dir, sub("\\.R$", ".log", basename(steps[[nm]])))
   t0 <- Sys.time()
